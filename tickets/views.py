@@ -1,10 +1,12 @@
 from rest_framework import viewsets, generics
 from rest_framework.response import Response
-from .serializers import TicketSerializer
-from .models import Ticket, TicketStatus
+from .serializers import TicketSerializer, TicketListSerializer
+from .models import Ticket, TicketStatus, TicketList
 from users.permissions import IsAdmin, IsCustomer
 from rest_framework.permissions import AllowAny
 from django.shortcuts import get_object_or_404
+from rest_framework.views import APIView
+import json
 
 # Create your views here.
 class TicketViewSet(viewsets.ModelViewSet):
@@ -46,3 +48,29 @@ class TicketUserAPIView(viewsets.ViewSet):
             permission_classes = [IsAdmin]
         
         return [permission() for permission in permission_classes]
+    
+class CreateListOfTicketsView(generics.GenericAPIView):
+    permission_classes = [IsAdmin]
+    serializer_class = TicketListSerializer
+
+    def post(self, request):
+        serializer = TicketListSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        ticket_request = TicketList(**serializer.validated_data)
+
+        tickets = []
+        for i in range(ticket_request.from_row, ticket_request.to_row + 1, 1):
+            for j in range(1, ticket_request.seats_of_row + 1, 1):
+                tickets.append(
+                    Ticket(
+                        session_id = ticket_request.session_id,
+                        hall_id = ticket_request.hall_id,
+                        row = i,
+                        seat_number = j,
+                        price = ticket_request.price
+                    )
+                )
+        
+        Ticket.objects.bulk_create(tickets)
+        return Response({"created": len(tickets)}, status=201)

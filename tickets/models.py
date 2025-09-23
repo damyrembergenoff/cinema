@@ -20,6 +20,13 @@ class Ticket(models.Model):
         blank=True
     )
 
+    hall = models.ForeignKey(
+        "movies.Hall",
+        on_delete=models.CASCADE,
+        related_name="tickets",
+        null=True
+    )
+
     row = models.IntegerField()
     seat_number = models.IntegerField()
     price = models.IntegerField()
@@ -31,3 +38,12 @@ class Ticket(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+class TicketList:
+    def __init__(self, session_id, hall_id, from_row, to_row, seats_of_row, price):
+        self.session_id = session_id
+        self.hall_id = hall_id
+        self.from_row = from_row
+        self.to_row = to_row
+        self.seats_of_row = seats_of_row
+        self.price = price

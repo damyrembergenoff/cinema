@@ -12,6 +12,6 @@ urlpatterns = [
     path('', include(router.urls)),
     path('movies/users/', MovieUserListView.as_view(), name = 'movie-user-list'),
     path('movies/users/<int:pk>', MovieUserDetailView.as_view(), name = 'movie-user-detail'),
-    path('sessions/user', SessionUserListView.as_view(), name='session-user-list'),
+    path('sessions/user/', SessionUserListView.as_view(), name='session-user-list'),
     path('sessions/user/<int:pk>', SessionUserDetailView.as_view(), name="session-user-detail"),
 ]
