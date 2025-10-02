@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcha Ticketlar</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            text-align: center;
+        }
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 8px 15px;
+            border: 1px solid #333;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        a.buy-btn {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        a.buy-btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Barcha Ticketlar</h2>
+
+        {% if tickets %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Session</th>
+                        <th>Hall</th>
+                        <th>Row</th>
+                        <th>Seat</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Amal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr data-ticket-id="{{ ticket.id }}">
+                        <td>{{ ticket.id }}</td>
+                        <td>{{ ticket.session }}</td>
+                        <td>{{ ticket.hall }}</td>
+                        <td>{{ ticket.row }}</td>
+                        <td>{{ ticket.seat_number }}</td>
+                        <td>{{ ticket.price }}</td>
+                        <td class="status"
+                            {% if ticket.status == "BOUGHT" %}
+                                style="color: red; font-weight: bold;"
+                            {% endif %}
+                        >
+                            {{ ticket.status }}
+                        </td>
+                        <td>
+                            <a href="{% url 'ticket_purchase' ticket.id %}" class="buy-btn">Buy</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Hozircha ticketlar mavjud emas.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        const socket = new WebSocket('ws://' + window.location.host + '/ws/tickets/');
+
+        socket.onopen = function(e) {
+            console.log("WebSocket connection established");
+        };
+
+        socket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            console.log("Yangilangan ticket:", data);
+            const ticketId = data.ticket_id;
+            console.log("Yangilangan ticket id si:", ticketId);
+            const status = data.status;
+            console.log("Yangilangan ticket statusi:", status);
+
+            const row = document.querySelector(`tr[data-ticket-id='${ticketId}']`);
+            if (row) {
+                const statusCell = row.querySelector('td.status');
+                if (statusCell) {
+                    statusCell.textContent = status;
+
+                    if (status === "BOUGHT") {
+                        statusCell.style.color = 'red';
+                        statusCell.style.fontWeight = 'bold';
+                    } else {
+                        statusCell.style.color = '';
+                        statusCell.style.fontWeight = '';
+                    }
+                }
+            }
+        };
+
+        socket.onerror = function(event) {
+            console.error("WebSocket error observed:", event);
+        };
+
+        socket.onclose = function(event) {
+            if (event.wasClean) {
+                console.log(`[close] Connection closed cleanly, code=${event.code} reason=${event.reason}`);
+            } else {
+                console.error('[close] Connection died');
+            }
+        };
+    </script>
+</body>
+</html>

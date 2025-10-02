@@ -24,6 +24,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
     TokenVerifyView,
 )
+from tickets.views_home import home_view
 
 schema_view = get_schema_view(
     openapi.Info(
@@ -44,6 +45,7 @@ urlpatterns = [
     # path('api-auth', include("rest_framework.urls")),
     path('api/', include("users.urls")),
     path('api/', include("tickets.urls")),
+    path('', view = home_view, name = "home"),
     path('api/', include("payments.urls")),
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),

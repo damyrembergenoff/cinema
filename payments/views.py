@@ -3,6 +3,8 @@ from .serializers import PaymentSerializer, PaymentCreateSerializer
 from users.permissions import IsCustomer, IsAdmin
 from .models import Payment
 from rest_framework.exceptions import PermissionDenied
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
 # Create your views here.
 class CustomerCreateAPIView(generics.CreateAPIView):
@@ -11,7 +13,17 @@ class CustomerCreateAPIView(generics.CreateAPIView):
     queryset = Payment.objects.all()
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        payment = serializer.save(user=self.request.user)
+    
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            "ticket_group",
+            {
+                "type": "ticket_update",
+                "ticket_id": payment.ticket.id,
+                "status": payment.ticket.status,
+            }
+        )
         
 
 class AdminOrCustomerListAPIView(generics.ListAPIView):

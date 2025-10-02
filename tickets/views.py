@@ -5,8 +5,6 @@ from .models import Ticket, TicketStatus, TicketList
 from users.permissions import IsAdmin, IsCustomer
 from rest_framework.permissions import AllowAny
 from django.shortcuts import get_object_or_404
-from rest_framework.views import APIView
-import json
 
 # Create your views here.
 class TicketViewSet(viewsets.ModelViewSet):
@@ -20,6 +18,11 @@ class TicketListAPIView(generics.ListAPIView):
 
     def get_queryset(self):
         return Ticket.objects.filter(status = TicketStatus.PENDING)
+
+class TicketListAPIView2(generics.ListAPIView):
+    serializer_class = TicketSerializer
+    queryset = Ticket.objects.all()
+    permission_classes = [AllowAny,]
 
 class TicketRetrieveAPIView(generics.RetrieveAPIView):
     serializer_class = TicketSerializer
